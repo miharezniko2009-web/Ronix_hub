@@ -1,0 +1,87 @@
+body {
+    background-color: #0b0e14;
+    color: #e6edf3;
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.header {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(180deg, #161b22 0%, #0b0e14 100%);
+    width: 100%;
+    border-bottom: 1px solid #30363d;
+}
+
+.header h1 {
+    font-size: 3rem;
+    color: #58a6ff; /* Красивый голубой цвет для Ronix */
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    padding: 50px 20px;
+}
+
+.card {
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 25px;
+    width: 300px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    border-color: #58a6ff;
+    box-shadow: 0 10px 25px rgba(88, 166, 255, 0.2);
+}
+
+.btn {
+    display: inline-block;
+    background-color: #238636;
+    color: #ffffff;
+    padding: 12px 24px;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    margin-top: 20px;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background-color: #2ea043;
+}
+/* Плавающая кнопка Discord */
+.thanks-btn {
+    position: fixed; /* Фиксирует кнопку на экране */
+    bottom: 20px;    /* Отступ снизу */
+    right: 20px;     /* Отступ справа */
+    background-color: #43444a; /* Фирменный цвет Discord */
+    color: white;
+    padding: 12px 20px;
+    border-radius: 50px; /* Закругленная форма */
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    z-index: 1000;   /* Чтобы кнопка была поверх всех элементов сайта */
+}
+
+.thanks-btn:hover {
+    background-color: #43444a;
+    transform: scale(1.1); /* Немного увеличивается при наведении */
+    box-shadow: 0 6px 20px rgba(172, 174, 195, 0.501);
+}
