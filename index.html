@@ -5,8 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ronix Software</title>
     <link rel="stylesheet" href="style.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 </head>
 <body>
+    <div class="top-bar">
+        <button class="shop-btn" onclick="openShopModal()">🛒 Магазин</button>
+
+        <div class="user-profile" id="profile-btn" onclick="openAuthModal()" title="Аккаунт">
+            <img id="user-avatar" src="" referrerpolicy="no-referrer" style="display:none; width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            <span class="user-icon" id="default-icon">👤</span>
+            <span id="user-name" style="display: none;">Guest</span>
+        </div>
+        
+        <button id="theme-toggle" class="theme-btn">🌙</button>
+    </div>
+
     <div class="header">
         <h1>Ronix Software Hub</h1>
         <p>Мои программы на Python</p>
@@ -27,13 +42,182 @@
 
         <div class="card">
             <h2>FaceSwap AI</h2>
-            <p>Инструмент для замены лиц. Использует нейросети для наложения масок.</p>
+            <p>Инструмент для замены лиц. Использует нейросети.</p>
             <a href="#" class="btn" style="background-color: #484f58;">В разработке</a>
         </div>
     </div>
+
     <a href="https://discord.gg/44a9xEvEw" target="_blank" class="thanks-btn">
-    Поблагодарить создателя
-</a>
+        Поблагодарить создателя
+    </a>
+
+    <div id="hacker-console" class="hacker-overlay">
+        <div id="console-lines"></div>
+    </div>
+
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--accent-color); margin-bottom: 20px;">Вход в аккаунт</h3>
+            
+            <button class="auth-btn google-btn" onclick="realGoogleLogin()">
+                <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" width="18" style="margin-right:10px;"> Войти через Google
+            </button>
+            
+            <button class="auth-btn discord-btn" onclick="alert('Для входа через Discord нужно создать бота в Developer Portal. Пока в разработке!')">
+                <img src="https://assets-global.website-files.com/6257adef93867e3d0394e366/636e0a22494420576335864c_icon_clyde_white_RGB.svg" width="20" style="margin-right:10px;"> Войти через Discord
+            </button>
+
+            <button id="logout-btn" onclick="logout()" style="display:none; color:red; background:none; border:none; cursor:pointer; margin-top:15px; font-weight:bold; width:100%;">Выйти из аккаунта</button>
+            <button onclick="closeModals()" style="background:none; border:none; color:gray; cursor:pointer; margin-top:15px; font-size: 0.8rem; width:100%;">Закрыть</button>
+        </div>
+    </div>
+
+    <div id="shopModal" class="modal">
+        <div class="modal-content" style="width: 350px;">
+            <h2 style="color: var(--accent-color); margin-bottom: 10px;">Beta Магазин</h2>
+            <p style="color: gray; font-size: 0.9rem; margin-bottom: 20px;">Эксклюзивный доступ к моим новым проектам.</p>
+            
+            <div class="shop-item">
+                <h3>BBufer</h3>
+                <p class="price">50 грн</p>
+                <p class="gray-text">(недоделанно)</p>
+                <button class="btn" style="width: 100%; margin-top: 10px;" onclick="buyItem('BBufer', 50)">Купить</button>
+            </div>
+
+            <button onclick="closeModals()" style="background:none; border:none; color:gray; cursor:pointer; margin-top:20px; font-size: 0.8rem; width:100%;">Закрыть</button>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: #2ea043; margin-bottom: 10px;">Оформление заказа</h3>
+            <p>Вы покупаете: <b id="product-name"></b></p>
+            <p>К оплате: <b id="product-price"></b></p>
+            
+            <div class="payment-card-box">
+                <p style="margin: 0; color: gray; font-size: 0.9rem;">Переведите сумму на эту карту:</p>
+                <h2 style="letter-spacing: 2px; margin: 10px 0;">4441 1110 2713 7060</h2>
+            </div>
+            
+            <p style="font-size: 0.9rem; color: #e6edf3;">После перевода обязательно скиньте скриншот оплаты мне в <a href="https://discord.gg/44a9xEvEw" target="_blank" style="color: #5865F2;">Discord</a>, и я выдам вам доступ!</p>
+
+            <button class="btn" style="width: 100%;" onclick="closeModals()">Я оплатил(а)</button>
+            <button onclick="closeModals()" style="background:none; border:none; color:gray; cursor:pointer; margin-top:15px; font-size: 0.8rem; width:100%;">Отмена</button>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDmYZQbT5ONN9SiWyYXf42s6YnpnaeOR1o",
+            authDomain: "ronix-b89ea.firebaseapp.com",
+            projectId: "ronix-b89ea",
+            storageBucket: "ronix-b89ea.firebasestorage.app",
+            messagingSenderId: "469375242486",
+            appId: "1:469375242486:web:f640c11f2ca5ed075cdcd7",
+            measurementId: "G-RY1MMDEYT3"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const provider = new firebase.auth.GoogleAuthProvider();
+
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                document.getElementById('user-name').innerText = user.displayName;
+                document.getElementById('default-icon').style.display = 'none';
+                document.getElementById('user-avatar').src = user.photoURL;
+                document.getElementById('user-avatar').style.display = 'block';
+                document.getElementById('profile-btn').style.padding = '0';
+                document.getElementById('profile-btn').style.border = '2px solid #58a6ff';
+                document.getElementById('profile-btn').title = user.displayName;
+                document.getElementById('logout-btn').style.display = 'block';
+            } else {
+                document.getElementById('user-name').innerText = 'Guest';
+                document.getElementById('default-icon').style.display = 'block';
+                document.getElementById('user-avatar').style.display = 'none';
+                document.getElementById('profile-btn').style.padding = '';
+                document.getElementById('profile-btn').style.border = '2px solid var(--accent-color)';
+                document.getElementById('profile-btn').title = 'Аккаунт';
+                document.getElementById('logout-btn').style.display = 'none';
+            }
+        });
+
+        function realGoogleLogin() {
+            auth.signInWithPopup(provider).then(() => closeModals()).catch((error) => {
+                alert("Ошибка: " + error.message);
+            });
+        }
+
+        function logout() {
+            auth.signOut().then(() => closeModals());
+        }
+
+        // --- Управление Модальными окнами ---
+        const authModal = document.getElementById('authModal');
+        const shopModal = document.getElementById('shopModal');
+        const paymentModal = document.getElementById('paymentModal');
+
+        function closeModals() {
+            authModal.style.display = 'none';
+            shopModal.style.display = 'none';
+            paymentModal.style.display = 'none';
+        }
+
+        function openAuthModal() { closeModals(); authModal.style.display = 'block'; }
+        function openShopModal() { closeModals(); shopModal.style.display = 'block'; }
+        
+        // Логика покупки
+        function buyItem(name, price) {
+            closeModals();
+            document.getElementById('product-name').innerText = name;
+            document.getElementById('product-price').innerText = price + " грн";
+            paymentModal.style.display = 'block';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == authModal || event.target == shopModal || event.target == paymentModal) {
+                closeModals();
+            }
+        }
+
+        const themeBtn = document.getElementById('theme-toggle');
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            themeBtn.innerHTML = newTheme === 'light' ? '☀️' : '🌙';
+        });
+
+        let inputBuffer = "";
+        const db = [
+            "> INITIALIZING EXPLOIT...", "> ACCESSING KERNEL...", "> BYPASSING WIN_DEFENDER...",
+            "> ENCRYPTING IP...", "> FOUND VULNERABILITY AT 0x44325...", "> INJECTING PAYLOAD...",
+            "> DOWNLOADING DATA...", "> SERVER COMPROMISED."
+        ];
+        document.addEventListener('keydown', (e) => {
+            inputBuffer += e.key;
+            if (inputBuffer.length > 10) inputBuffer = inputBuffer.substring(1);
+            if (inputBuffer.includes("44325")) {
+                startHackerMode();
+                inputBuffer = "";
+            }
+        });
+
+        function startHackerMode() {
+            const consoleEl = document.getElementById('hacker-console');
+            const linesContainer = document.getElementById('console-lines');
+            consoleEl.style.display = 'block';
+            linesContainer.innerHTML = "";
+            function addLine() {
+                const p = document.createElement('div');
+                p.style.marginBottom = "5px";
+                p.textContent = db[Math.floor(Math.random() * db.length)];
+                linesContainer.prepend(p);
+                if (linesContainer.children.length > 40) linesContainer.removeChild(linesContainer.lastChild);
+            }
+            const fastInterval = setInterval(addLine, 80);
+            setTimeout(() => { clearInterval(fastInterval); consoleEl.style.display = 'none'; }, 4500);
+        }
+    </script>
 </body>
 </html>
-
